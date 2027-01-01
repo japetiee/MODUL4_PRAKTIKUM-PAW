@@ -112,8 +112,8 @@
                                     <span class="input-group-text bg-white border-end-0">
                                         <i class="bi bi-search text-muted"></i>
                                     </span>
-                                    <input type="text" name="search" class="form-control border-start-0" 
-                                           placeholder="Cari judul, penulis..." 
+                                    <input type="text" name="search" class="form-control border-start-0"
+                                           placeholder="Cari judul, penulis..."
                                            value="{{ request('search') }}">
                                 </div>
                             </div>
@@ -155,7 +155,7 @@
                                 </select>
                             </div>
 
-                            {{-- Tombol Reset --}}
+                            {{-- Tombol Reset / Terapkan --}}
                             <div class="col-md-1 d-flex">
                                 @if(request('search') || request('penerbit') || request('status') || request('sort'))
                                     <a href="{{ url()->current() }}" class="btn btn-outline-danger w-100" title="Reset Semua Filter">
@@ -166,6 +166,22 @@
                                         <i class="bi bi-funnel"></i>
                                     </button>
                                 @endif
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            @if(request('search') || request('penerbit') || request('status') || request('sort'))
+                <p class="text-muted mt-3 small">
+                    Menampilkan hasil filter:
+                    @if(request('search')) pencarian <strong>"{{ request('search') }}"</strong>@endif
+                    @if(request('penerbit')) • penerbit <strong>"{{ request('penerbit') }}"</strong>@endif
+                    @if(request('status')) • status <strong>"{{ request('status') === 'tersedia' ? 'Stok Tersedia' : 'Stok Habis' }}"</strong>@endif
+                    @if(request('sort')) • urutan <strong>"{{ request('sort') }}"</strong>@endif
+                    — ditemukan <strong>{{ $buku->total() }}</strong> buku
+                </p>
+            @endif
                             </div>
                         </div>
                     </form>

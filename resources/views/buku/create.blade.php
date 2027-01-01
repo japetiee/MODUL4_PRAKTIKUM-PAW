@@ -15,8 +15,7 @@
 
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                {{-- TODO 7: Tambahkan atribut enctype="multipart/form-data" pada form di bawah ini --}}
-                <form action="{{ route('buku.store') }}" method="POST">
+                <form action="{{ route('buku.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
 
                     <div class="mb-3">
@@ -63,7 +62,18 @@
                         </div>
                     </div>
 
-                    {{-- TODO 7: Tambahkan field input file untuk upload sampul buku dan wadah pratinjau (preview) gambar --}}
+                    <div class="mb-3">
+                        <label for="cover" class="form-label fw-semibold">Sampul Buku</label>
+                        <input type="file" class="form-control @error('cover') is-invalid @enderror" id="cover" name="cover" accept="image/jpeg,image/png,image/jpg" onchange="previewCover(event)">
+                        <div class="form-text">Format JPG, JPEG, atau PNG. Maksimal 2 MB.</div>
+                        @error('cover')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+
+                        <div class="mt-3 d-none" id="coverPreviewWrapper">
+                            <img id="coverPreview" src="#" alt="Pratinjau Sampul Buku" class="img-thumbnail" style="max-height: 200px;">
+                        </div>
+                    </div>
 
                     <div class="d-flex justify-content-end gap-2">
                         <a href="{{ route('buku.index') }}" class="btn btn-light border px-4">Batal</a>
@@ -78,16 +88,21 @@
 </div>
 
 <script>
-    function previewImage(event) {
-        var input = event.target;
+    function previewCover(event) {
+        const input = event.target;
+        const wrapper = document.getElementById('coverPreviewWrapper');
+        const preview = document.getElementById('coverPreview');
+
         if (input.files && input.files[0]) {
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                var preview = document.getElementById('imagePreview');
+            const reader = new FileReader();
+            reader.onload = function (e) {
                 preview.src = e.target.result;
-                preview.classList.remove('d-none');
+                wrapper.classList.remove('d-none');
             };
             reader.readAsDataURL(input.files[0]);
+        } else {
+            preview.src = '#';
+            wrapper.classList.add('d-none');
         }
     }
 </script>

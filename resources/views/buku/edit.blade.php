@@ -15,8 +15,7 @@
 
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                {{-- TODO 8: Tambahkan atribut enctype="multipart/form-data" pada form di bawah ini --}}
-                <form action="{{ route('buku.update', $buku->id) }}" method="POST">
+                <form action="{{ route('buku.update', $buku->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
 
@@ -64,7 +63,28 @@
                         </div>
                     </div>
 
-                    {{-- TODO 8: Tampilkan gambar sampul saat ini ($buku->cover) dan sediakan input file untuk mengganti sampul --}}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold d-block">Sampul Saat Ini</label>
+                        @if ($buku->cover)
+                            <img src="{{ asset('storage/' . $buku->cover) }}" alt="Sampul {{ $buku->judul }}" class="img-thumbnail mb-2" style="max-height: 200px;">
+                        @else
+                            <p class="text-muted small mb-2">Belum ada sampul buku.</p>
+                        @endif
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="cover" class="form-label fw-semibold">Ganti Sampul Buku</label>
+                        <input type="file" class="form-control @error('cover') is-invalid @enderror" id="cover" name="cover" accept="image/jpeg,image/png,image/jpg" onchange="previewCover(event)">
+                        <div class="form-text">Kosongkan jika tidak ingin mengubah sampul. Format JPG, JPEG, atau PNG, maksimal 2 MB.</div>
+                        @error('cover')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+
+                        <div class="mt-3 d-none" id="coverPreviewWrapper">
+                            <div class="form-text mb-1">Pratinjau Sampul Baru:</div>
+                            <img id="coverPreview" src="#" alt="Pratinjau Sampul Baru" class="img-thumbnail" style="max-height: 200px;">
+                        </div>
+                    </div>
 
                     <div class="d-flex justify-content-end gap-2">
                         <a href="{{ route('buku.index') }}" class="btn btn-light border px-4">Batal</a>
@@ -77,5 +97,24 @@
         </div>
     </div>
 </div>
-@endsection
 
+<script>
+    function previewCover(event) {
+        const input = event.target;
+        const wrapper = document.getElementById('coverPreviewWrapper');
+        const preview = document.getElementById('coverPreview');
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                wrapper.classList.remove('d-none');
+            };
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            preview.src = '#';
+            wrapper.classList.add('d-none');
+        }
+    }
+</script>
+@endsection
